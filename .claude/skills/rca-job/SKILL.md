@@ -93,7 +93,7 @@ If the original Slack message deserved an answer that miniOG didn't deliver:
 ### Clean up failure artifacts
 If miniOG left failure messages or wrong reactions:
 - **Delete messages**: `chat.delete` API with `channel` + `ts` (extract ts from Slack message URL: `p1776326513997509` → `1776326513.997509`)
-- **Swap reactions**: `reactions.remove` (name `x`) then `reactions.add` (name `white_check_mark`) on the original message ts
+- **Swap reactions**: `reactions.remove` (name `x`) then `reactions.add` (name `done`, the custom :done: stamp miniOG leaves on finished runs) on the original message ts
 - **Mark job**: `UPDATE jobs SET status='SUCCESS', error_message=NULL, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='<JOB_ID>';` (only when asked by the user)
 
 ### Suggest a code fix

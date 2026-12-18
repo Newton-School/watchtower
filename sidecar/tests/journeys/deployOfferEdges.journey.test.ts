@@ -176,7 +176,7 @@ describe('journey 5: the deploy offer when it is not a clean tap', () => {
       OFFER,
       "<@UVIEWER> I'm holding this thread for a deploy tap, so I can't take new asks here for now. Ask me in a new thread.",
       ':rocket: Dispatching the *newton-marketing-web* production deploy (GitHub Actions)…',
-      expect.stringMatching(/^:white_check_mark: newton-marketing-web production deploy succeeded/),
+      expect.stringMatching(/^:done: newton-marketing-web production deploy succeeded/),
     ]);
     expect(world.dispatches('deploy-prod.yml')).toHaveLength(1);
   });
@@ -193,7 +193,7 @@ describe('journey 5: the deploy offer when it is not a clean tap', () => {
       OFFER,
       `<@${BUILDER}> Not yet: it's waiting for a tap from core-dev.`,
       ':rocket: Dispatching the *newton-marketing-web* production deploy (GitHub Actions)…',
-      expect.stringMatching(/^:white_check_mark: newton-marketing-web production deploy succeeded/),
+      expect.stringMatching(/^:done: newton-marketing-web production deploy succeeded/),
     ]);
     expect(world.dispatches('deploy-prod.yml')).toHaveLength(1);
     expect(edge.runCodex).not.toHaveBeenCalled();

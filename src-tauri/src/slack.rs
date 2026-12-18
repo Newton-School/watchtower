@@ -22,9 +22,10 @@ use tokio::{process::Command, task::JoinSet};
 use crate::{read_app_settings, AppSettings, AppState};
 
 /// The emojis miniOG leaves on the message that started a run: :eyes: while
-/// working, then an outcome emoji. Slack lets only the bot remove its own
-/// reactions, so the app does it.
-const MINIOG_REACTION_NAMES: &[&str] = &["eyes", "white_check_mark", "x", "zzz"];
+/// working, then an outcome emoji (:done:, or :white_check_mark: on older runs
+/// and where the workspace has no :done:; none for a skipped run). Slack lets
+/// only the bot remove its own reactions, so the app does it.
+const MINIOG_REACTION_NAMES: &[&str] = &["eyes", "done", "white_check_mark", "x", "zzz"];
 
 /// Slack errors that mean the bot token itself is bad.
 const SLACK_AUTH_ERRORS: &[&str] = &[
@@ -1566,6 +1567,7 @@ mod tests {
         assert!(!is_slack_ts("1792655209.53x"));
         assert!(!is_slack_ts("1.2.3"));
         assert!(is_reaction_name("white_check_mark"));
+        assert!(is_reaction_name("done"));
         assert!(is_reaction_name("+1::skin-tone-2"));
         assert!(!is_reaction_name("Eyes"));
         assert!(!is_reaction_name("eyes\"&x=1"));

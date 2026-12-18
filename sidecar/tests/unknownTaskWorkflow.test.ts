@@ -128,6 +128,69 @@ describe('unknownTaskWorkflow', () => {
     );
   });
 
+  it('marks its reply :done:, and ✅ where the workspace has no :done:', async () => {
+    vi.mocked(fetchThreadContext).mockResolvedValue([]);
+    vi.mocked(runCodex).mockResolvedValue({
+      ok: true,
+      exitCode: 0,
+      timedOut: false,
+      stdout: '',
+      stderr: '',
+      lastMessage: '',
+      parsedJson: { reply: 'noted.', reaction: 'done' },
+    });
+    const add = vi.fn(async ({ name }: { name: string }) => {
+      if (name === 'done')
+        throw Object.assign(new Error('An API error occurred: invalid_name'), { data: { error: 'invalid_name' } });
+      return { ok: true };
+    });
+    const slack = {
+      chat: { postMessage: vi.fn().mockResolvedValue({ ok: true, ts: '123.45' }) },
+      reactions: { add },
+    };
+
+    await runUnknownTaskWorkflow({
+      task: makeTask({ userId: 'U777', eventId: 'EvUnknownDone', text: '<@UBOT1> thanks' }),
+      config,
+      slack: slack as any,
+    });
+
+    expect(add.mock.calls.map(([args]) => args.name)).toEqual(['done', 'white_check_mark']);
+  });
+
+  it('never stamps :done: on a reply that asks a question', async () => {
+    vi.mocked(fetchThreadContext).mockResolvedValue([]);
+    vi.mocked(runCodex).mockResolvedValue({
+      ok: true,
+      exitCode: 0,
+      timedOut: false,
+      stdout: '',
+      stderr: '',
+      lastMessage: '',
+      parsedJson: { reply: 'share the exact outcome you want.', reaction: 'done' },
+    });
+    const slack = {
+      chat: { postMessage: vi.fn().mockResolvedValue({ ok: true, ts: '123.45' }) },
+      reactions: { add: vi.fn().mockResolvedValue({ ok: true }) },
+    };
+
+    await runUnknownTaskWorkflow({
+      task: makeTask({
+        userId: 'U778',
+        eventId: 'EvUnknownAsk',
+        text: '<@UBOT1> can you check why deploy keeps failing?',
+      }),
+      config,
+      slack: slack as any,
+    });
+
+    expect(runCodex).toHaveBeenCalledWith(
+      expect.objectContaining({ prompt: expect.stringContaining('reaction name (without colons): eyes, memo.') }),
+    );
+    expect(slack.reactions.add).toHaveBeenCalledTimes(1);
+    expect(slack.reactions.add).toHaveBeenCalledWith(expect.objectContaining({ name: 'eyes' }));
+  });
+
   it('posts every sentence of a multi-sentence reply', async () => {
     vi.mocked(fetchThreadContext).mockResolvedValue([]);
     vi.mocked(runCodex).mockResolvedValue({

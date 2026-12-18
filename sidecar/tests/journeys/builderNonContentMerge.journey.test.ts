@@ -122,7 +122,7 @@ describe('journey 2: a builder asks to merge a PR that is more than copy', () =>
       `Merged ${PR_URL}.`,
       "It isn't live yet: someone from core-dev can reply `deploy it` here in the next 2 hours to put it on newtonschool.co.",
       ':rocket: Dispatching the *newton-marketing-web* production deploy (GitHub Actions)…',
-      expect.stringMatching(/^:white_check_mark: newton-marketing-web production deploy succeeded/),
+      expect.stringMatching(/^:done: newton-marketing-web production deploy succeeded/),
     ]);
     expect(edge.runCodex).toHaveBeenCalledTimes(1);
     // The agent is told which operation was confirmed, and nothing else.

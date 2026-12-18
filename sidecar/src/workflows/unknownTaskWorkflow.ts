@@ -11,7 +11,9 @@ import { runCodex, getActiveBackendId } from '../codex/runCodex.js';
 import { lightweightProfile } from '../codex/modelProfiles.js';
 import { buildMentionSystemPrompt } from '../codex/mentionSystemPrompt.js';
 import { notifyDesktop } from '../notify/desktopNotifier.js';
+import { addReactionWithDoneFallback, DONE_REACTION } from '../slack/outcomeReaction.js';
 import { fetchThreadContext } from '../slack/threadContext.js';
+import { slackErrorCode } from '../slack/threadStatus.js';
 
 type UnknownReply = {
   reply: string;
@@ -34,7 +36,12 @@ const ACTION_CUE_PATTERN =
   /\b(help|handle|do|build|ship|check|investigate|explain|summarize|draft|write|solve|debug|fix|review|test|look at|prove|proof|show|derive|calculate|compute|answer|respond|create|generate|prepare)\b/i;
 const HUMOR_MARKER_PATTERN =
   /\b(kpi|layoff|layoffs|budget|committee|boardroom|townhall|scope creep|surprise deliverable|trust issues|self-destruct|entropy|fun column|office-banter|workplace banter|corporate-jokes|natural force|smoke)\b/i;
-const NEUTRAL_REACTIONS = ['eyes', 'memo', 'white_check_mark'] as const;
+const NEUTRAL_REACTIONS = ['eyes', 'memo', DONE_REACTION] as const;
+
+/** :done: says the message was handled, so a reply that asks the user something never gets it. */
+function neutralReactionsFor(track: UnknownReplyTrack): readonly string[] {
+  return track === 'task_clarifier' ? NEUTRAL_REACTIONS.filter(name => name !== DONE_REACTION) : NEUTRAL_REACTIONS;
+}
 
 const FALLBACK_REPLIES: Record<UnknownReplyTrack, string[]> = {
   direct_reply: ['noted.', 'understood.', 'message received.', 'go ahead.'],
@@ -79,7 +86,8 @@ function buildFallbackUnknownReply(task: NormalizedTask, track: UnknownReplyTrac
   const seed = hashString(`${task.event.userId}:${task.event.text}:${task.event.eventTs}`);
   const replies = FALLBACK_REPLIES[track];
   const variant = seed % replies.length;
-  const reaction = NEUTRAL_REACTIONS[seed % NEUTRAL_REACTIONS.length];
+  const reactions = neutralReactionsFor(track);
+  const reaction = reactions[seed % reactions.length];
 
   return {
     reply: replies[variant],
@@ -88,12 +96,12 @@ function buildFallbackUnknownReply(task: NormalizedTask, track: UnknownReplyTrac
   };
 }
 
-function sanitizeReaction(reaction: string | undefined): string {
+function sanitizeReaction(reaction: string | undefined, track: UnknownReplyTrack): string {
   if (!reaction) {
     return 'eyes';
   }
   const value = reaction.trim().toLowerCase();
-  if ((NEUTRAL_REACTIONS as readonly string[]).includes(value)) {
+  if (neutralReactionsFor(track).includes(value)) {
     return value;
   }
   return 'eyes';
@@ -168,7 +176,7 @@ Rules:
 6. Safe: no hate, no abuse, no threats.
 7. Keep reply to max 24 words.
 8. Reply text must NOT include user mention. Mention is added externally.
-9. Pick one neutral Slack emoji reaction name (without colons): eyes, memo, or white_check_mark.
+9. Pick one neutral Slack emoji reaction name (without colons): ${neutralReactionsFor(track).join(', ')}.
 
 Context:
 - Mention text: ${task.event.text}
@@ -220,7 +228,7 @@ Return strict JSON with keys:
   }
 
   const reply = String(result.parsedJson.reply ?? '').trim();
-  const reaction = sanitizeReaction(String(result.parsedJson.reaction ?? ''));
+  const reaction = sanitizeReaction(String(result.parsedJson.reaction ?? ''), track);
   if (!reply) {
     return buildFallbackUnknownReply(task, track);
   }
@@ -255,7 +263,7 @@ export async function runUnknownTaskWorkflow(params: {
   const generator = generateUnknownReply ?? generateUnknownReplyWithCodex;
   const generated = await generator({ task, config, slack, logStep });
   const replyText = sanitizeReply(generated.reply, task.event.userId, generated.track);
-  const reaction = sanitizeReaction(generated.reaction);
+  const reaction = sanitizeReaction(generated.reaction, generated.track);
 
   let postedTs: string | undefined;
   try {
@@ -285,27 +293,33 @@ export async function runUnknownTaskWorkflow(params: {
   }
 
   if (postedTs) {
-    try {
-      await slack.reactions.add({
-        channel: task.event.channelId,
-        timestamp: postedTs,
-        name: reaction,
-      });
+    const timestamp = postedTs;
+    let lastError: string | undefined;
+    const added = await addReactionWithDoneFallback(async name => {
+      try {
+        await slack.reactions.add({ channel: task.event.channelId, timestamp, name });
+        return undefined;
+      } catch (error) {
+        lastError = String(error);
+        return slackErrorCode(error);
+      }
+    }, reaction);
 
+    if (added) {
       logStep?.({
         stage: 'unknown.slack.reaction_added',
         message: 'Added reaction to unknown-task reply.',
         data: {
-          reaction,
+          reaction: added,
         },
       });
-    } catch (error) {
+    } else {
       logStep?.({
         stage: 'unknown.slack.reaction_failed',
         message: 'Failed to add reaction to unknown-task reply.',
         level: 'WARN',
         data: {
-          error: String(error),
+          error: lastError,
         },
       });
     }

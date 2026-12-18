@@ -121,7 +121,7 @@ describe('journey 1: a builder takes a copy change from staging to live', () => 
       `<@${BUILDER}> only someone from core-dev can put it live.`,
       ':rocket: Dispatching the *newton-marketing-web* production deploy (GitHub Actions)…',
       expect.stringMatching(
-        /^:white_check_mark: newton-marketing-web production deploy succeeded — live on www\.newtonschool\.co\. Run: https:\/\/github\.com\/.+\/actions\/runs\/\d+$/,
+        /^:done: newton-marketing-web production deploy succeeded — live on www\.newtonschool\.co\. Run: https:\/\/github\.com\/.+\/actions\/runs\/\d+$/,
       ),
     ]);
 
