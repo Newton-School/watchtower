@@ -57,7 +57,8 @@ import { configureVaultWatcher, shutdownVaultWatcher } from './vault/vaultWatche
 import { startProfileSynthesizerScheduler, stopProfileSynthesizerScheduler } from './learning/profileSynthesizer.js';
 import { narrateStep } from './slack/statusNarrator.js';
 import { fetchThreadContext } from './slack/threadContext.js';
-import { createThreadStatus, type ThreadStatus } from './slack/threadStatus.js';
+import { addOutcomeReaction } from './slack/outcomeReaction.js';
+import { createThreadStatus, slackErrorCode, type ThreadStatus } from './slack/threadStatus.js';
 import { isOlderVersion, readSidecarBuild } from './runtime/buildInfo.js';
 import { recoveryFor } from './runtime/restartRecovery.js';
 import { reloadBundlesIfChanged } from './runtime/bundleReload.js';
@@ -215,11 +216,19 @@ function isMemoryWorthyWorkflow(intent: string): boolean {
   return intent !== 'CONVERSATIONAL' && intent !== 'NONE' && intent !== 'UNKNOWN' && intent !== 'MINIOG_DOSSIER';
 }
 
-async function addReaction(client: WebClient, channel: string, timestamp: string, name: string): Promise<void> {
+/** Never throws; resolves to Slack's error code when the reaction didn't land. */
+async function addReaction(
+  client: WebClient,
+  channel: string,
+  timestamp: string,
+  name: string,
+): Promise<string | undefined> {
   try {
     await client.reactions.add({ channel, timestamp, name });
+    return undefined;
   } catch (error) {
     logger.warn({ channel, timestamp, name, error: String(error) }, 'failed to add reaction (non-fatal)');
+    return slackErrorCode(error);
   }
 }
 
@@ -355,7 +364,7 @@ async function processReactionFeedback(event: SlackReactionEvent, client: WebCli
     return;
   }
   // With ignoreSelf:false (needed so the conversation tap sees miniOG's own
-  // replies), the bot's own status reactions (:eyes:, :white_check_mark:, …)
+  // replies), the bot's own status reactions (:eyes:, :done:, …)
   // now arrive here too — they are not user feedback; drop them.
   if (event.userId === config.botUserId) {
     return;
@@ -1462,19 +1471,12 @@ async function processEventClaimed(event: SlackEventEnvelope, client: WebClient)
         });
         unregisterActiveJob(jobId);
 
-        // Swap :eyes: for outcome reaction. PAUSED gets a distinct emoji so a
-        // glance at the thread tells you "parked, mention me to resume" rather
-        // than the misleading :x: it used to share with cancelled/failed jobs.
-        // A conversation between people miniOG stayed out of gets nothing.
+        // Swap :eyes: for the outcome reaction (:done:, :zzz: or :x:; nothing
+        // for a skipped run, see outcomeReaction.ts). A conversation between
+        // people miniOG stayed out of gets nothing.
         if (engaged) {
           await removeReaction(client, event.channelId, event.eventTs, 'eyes');
-          const outcomeReaction =
-            result.status === 'SUCCESS' || result.status === 'SKIPPED'
-              ? 'white_check_mark'
-              : result.status === 'PAUSED'
-                ? 'zzz'
-                : 'x';
-          await addReaction(client, event.channelId, event.eventTs, outcomeReaction);
+          await addOutcomeReaction(name => addReaction(client, event.channelId, event.eventTs, name), result.status);
         }
 
         return;

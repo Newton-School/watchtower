@@ -656,7 +656,7 @@ function describeProdRun(outcome: Exclude<ActionsRunOutcome, { kind: 'dispatch_f
         return {
           conclusion: 'success',
           url,
-          summary: `:white_check_mark: newton-marketing-web production deploy succeeded — live on www.newtonschool.co.${url ? ` Run: ${url}` : ''}`,
+          summary: `:done: newton-marketing-web production deploy succeeded — live on www.newtonschool.co.${url ? ` Run: ${url}` : ''}`,
         };
       }
       return {

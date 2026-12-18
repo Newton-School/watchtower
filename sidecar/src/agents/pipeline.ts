@@ -151,7 +151,7 @@ function stripRepoPrefix(filePath: string, repoPath: string): string {
 const PLAN_MESSAGE_MAX_FILES = 8;
 
 /** Added to the plan message once the coder is done. */
-const PLAN_EXECUTED_SUFFIX = '\n\n_✅ Plan executed._';
+const PLAN_EXECUTED_SUFFIX = '\n\n:done: _Plan executed._';
 
 /**
  * The plan as posted for approval (issue #437).
@@ -230,7 +230,7 @@ export function formatPlanMessage(
 }
 
 /**
- * The plan message once the coder is done: the plan with "✅ Plan executed."
+ * The plan message once the coder is done: the plan with ":done: Plan executed."
  * after it. A plan too long for one message went out in parts and its ts is
  * the first part's, so only that part is rewritten, saying the plan goes on
  * below so the marker is not read as its end (issue #623); the whole plan in

@@ -1291,7 +1291,7 @@ describe('formatExecutedPlanEdit: the plan message once the coder is done (issue
     expect(posted.length).toBeGreaterThan(1);
 
     const edit = formatExecutedPlanEdit(plan, FILES, 'small', REPO);
-    expect(edit).toBe(`${posted[0]}\n_(continued below)_\n\n_✅ Plan executed._`);
+    expect(edit).toBe(`${posted[0]}\n_(continued below)_\n\n:done: _Plan executed._`);
     expect(edit.length).toBeLessThan(4_000);
   });
 });
@@ -1514,8 +1514,8 @@ describe('formatPlanMessage: the plan as the approver sees it (issue #437)', () 
   });
 
   it('marks an executed plan at the end, whichever layout', () => {
-    expect(formatPlanMessage(block('none'), FILES, 'small', REPO, true).endsWith('_✅ Plan executed._')).toBe(true);
-    expect(formatPlanMessage('# Plain', [], 'small', undefined, true).endsWith('_✅ Plan executed._')).toBe(true);
+    expect(formatPlanMessage(block('none'), FILES, 'small', REPO, true).endsWith(':done: _Plan executed._')).toBe(true);
+    expect(formatPlanMessage('# Plain', [], 'small', undefined, true).endsWith(':done: _Plan executed._')).toBe(true);
   });
 });
 

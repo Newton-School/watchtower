@@ -362,7 +362,7 @@ describe('the deploy offer after a merge (#703)', () => {
       ['workflow', 'run', 'deploy-prod.yml', '--ref', 'main', '-f', 'confirm=deploy'],
     ]);
     expect(posted).toContain(':rocket: Dispatching the *newton-marketing-web* production deploy (GitHub Actions)…');
-    expect(posted.at(-1)).toMatch(/^:white_check_mark: newton-marketing-web production deploy succeeded/);
+    expect(posted.at(-1)).toMatch(/^:done: newton-marketing-web production deploy succeeded/);
     expect(logs.find(entry => entry.stage === 'deploy_offer.tapped')?.data).toMatchObject({ userId: 'UADMIN' });
     expect(result).toMatchObject({ status: 'SUCCESS' });
     expect(result?.message.startsWith(`Merged ${MARKETING_PR}.`)).toBe(true);
