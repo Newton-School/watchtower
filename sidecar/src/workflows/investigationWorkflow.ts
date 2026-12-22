@@ -154,14 +154,14 @@ export async function runInvestigationWorkflow(params: {
             : `
 - No database access is available this run; investigate the repos only and note in \`summary\` if a data-layer check would help confirm the diagnosis.`
         }${analyticsNote}
-- Read-only mode: Read, Grep, Glob, read-only git/bash (git log, git show, git blame, git diff)${useMetabase ? ', and read-only Metabase queries' : ''}. Do NOT invoke Edit, Write, any worktree-mutating bash, or any mutating MCP tool.`
+- Read-only mode: Read, Grep, Glob, read-only git/bash (git log, git show; the full list is below)${useMetabase ? ', and read-only Metabase queries' : ''}. Do NOT invoke Edit, Write, any worktree-mutating bash, or any mutating MCP tool.`
       : `- Working directory: ${repoPath}${repoName ? ` (${repoName})` : ''}${marketingScopeNote}${
           useMetabase
             ? `
 - A Metabase MCP server is connected (tools named \`mcp__metabase__*\`) for read-only database checks, when the code alone cannot settle whether the data is wrong. If its tools are unavailable, say in \`summary\` that the data layer was not inspected.`
             : ''
         }${analyticsNote}
-- Read-only mode: you may use Read, Grep, Glob, and read-only git/bash (git log, git show, git blame, git diff)${useMetabase ? ', and read-only Metabase queries' : ''}. Do NOT invoke Edit, Write, any bash command that mutates the worktree, or any mutating MCP tool.`;
+- Read-only mode: you may use Read, Grep, Glob, and read-only git/bash (git log, git show; the full list is below)${useMetabase ? ', and read-only Metabase queries' : ''}. Do NOT invoke Edit, Write, any bash command that mutates the worktree, or any mutating MCP tool.`;
 
   // A broad investigation reads the shared clones in place (issue #446). A
   // scoped one reads its repo in a fresh worktree, and the other repos'

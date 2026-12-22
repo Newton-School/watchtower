@@ -270,6 +270,14 @@ describe('recent-commit rules', () => {
     expect(RECENT_COMMITS_RULE).toContain('live once deployed');
   });
 
+  // The read-only note in the same prompts says a `cd … && git …` line is always refused.
+  it('never tells a read-only run to chain cd and git', () => {
+    for (const rule of [RECENT_COMMITS_RULE, LOOKUP_RECENT_COMMITS_RULE]) {
+      expect(rule).not.toMatch(/`cd [^`]*&& *git/);
+      expect(rule).toContain('run `cd` as a command on its own first');
+    }
+  });
+
   it('gives lookups the same check, in the lookup prompt', () => {
     expect(LOOKUP_RECENT_COMMITS_RULE).toContain('git log --since=');
     const config = { repoPaths: { newtonWeb: '/repos/newton-web', newtonApi: '/repos/newton-api' } } as AppConfig;

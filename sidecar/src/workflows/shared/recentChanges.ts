@@ -297,11 +297,11 @@ export async function recentChangesNear(params: {
 
 /** The same check for a lookup asked whether something is a bug or why it changed (issue #621). */
 export const LOOKUP_RECENT_COMMITS_RULE =
-  'When asked whether something is a bug, or why something changed or behaves as it does, and the current code does not show the problem, check the recent history before saying you cannot reproduce it: `cd <repo> && git log --since=<a few days before it was seen, or 14 days ago> --no-merges --date=short --format="%h %cd %s" -- <files involved>`. If a recent commit explains it, already fixed it, or changed it on purpose, say so with its short sha, date and PR number.';
+  'When asked whether something is a bug, or why something changed or behaves as it does, and the current code does not show the problem, check the recent history before saying you cannot reproduce it. From that repo\'s directory (run `cd` as a command on its own first), run `git log --since=<a few days before it was seen, or 14 days ago> --no-merges --date=short --format="%h %cd %s" -- <files involved>`. If a recent commit explains it, already fixed it, or changed it on purpose, say so with its short sha, date and PR number.';
 
 /** The rule investigations follow before concluding a symptom can't be reproduced (issue #621). */
 export const RECENT_COMMITS_RULE = [
-  'If the code or data does not reproduce the reported symptom, do not conclude "cannot reproduce" or "stale cache" yet. First read the recent history of the files involved: `cd <repo> && git log --since=<a few days before the symptom date, or 14 days ago if unknown> --no-merges --date=short --format="%h %cd %s" -- <files involved>`, then `git show <sha>` on any commit that touches the behaviour. Then:',
+  'If the code or data does not reproduce the reported symptom, do not conclude "cannot reproduce" or "stale cache" yet. First read the recent history of the files involved. From that repo\'s directory (run `cd` as a command on its own first), run `git log --since=<a few days before the symptom date, or 14 days ago if unknown> --no-merges --date=short --format="%h %cd %s" -- <files involved>`, then `git show <sha>` on any commit that touches the behaviour. Then:',
   '- a merged commit already fixed the bug → fixLocation "none" (already fixed on the default branch);',
   '- a commit changed the behaviour on purpose (a requested copy, price or rule change) → fixLocation "none" (works as intended), and cite the commit;',
   '- a commit introduced the problem (a regression) → fixLocation "repo", and name that commit as the cause.',
