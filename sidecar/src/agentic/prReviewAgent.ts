@@ -53,7 +53,7 @@ import { depsPromptLine, prepareWorktreeDeps } from '../workspaces/depCache.js';
 import { prepareSiblingRepos } from '../workspaces/siblingRepos.js';
 import { applyFollowUpScope, formatFollowUpLine, type FollowUpStats } from './reReview.js';
 import { withAgentCallContext } from '../state/runContext.js';
-import { STE_REVIEW_TEXT_RULE } from '../codex/replyStyle.js';
+import { REVIEW_TEXT_RULE } from '../codex/replyStyle.js';
 import {
   behaviourGaps,
   behaviourSlackLine,
@@ -218,7 +218,7 @@ ${NEVER_POST_RULE}
   "summary": string
 }
 
-${STE_REVIEW_TEXT_RULE}
+${REVIEW_TEXT_RULE}
 
 PR Diff:
 \`\`\`diff
@@ -458,7 +458,7 @@ ${NEVER_POST_RULE}
   "summary": string
 }
 
-${STE_REVIEW_TEXT_RULE}
+${REVIEW_TEXT_RULE}
 
 PR Diff:
 \`\`\`diff
