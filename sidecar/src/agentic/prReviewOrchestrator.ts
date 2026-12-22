@@ -13,7 +13,7 @@ import { withAgentCallContext } from '../state/runContext.js';
  * Orchestrator-led PR review — the interactive-session parity core. One
  * high-tier agent gets the diff, the repo worktree, the extracted user focus,
  * and the repo's own review skills, and plans its own review (it may fan out
- * internally via its Task tool on the claude-code backend). It replaces the
+ * internally via subagents on the claude-code backend). It replaces the
  * fixed `reviewer` lens; the security/performance lenses still run in parallel
  * sidecar-side as a safety net, and everything merges through the existing
  * dedup → verify → submit pipeline.
@@ -139,7 +139,7 @@ export function buildOrchestratorPrompt(params: OrchestratorPromptParams): strin
 
   const truncationNote = diffTruncated
     ? `\nNOTE: the embedded diff is TRUNCATED to fit the prompt budget. The full diff is available in the
-worktree: run \`git fetch origin ${baseRef ?? '<base-branch>'}\` then \`git diff origin/${baseRef ?? '<base-branch>'}...HEAD\`.`
+worktree, where the base branch is already fetched: run \`git diff origin/${baseRef ?? '<base-branch>'}...HEAD\`.`
     : '';
 
   const checkoutNote = checkoutDegraded
@@ -160,7 +160,7 @@ reading the file.${truncationNote}${checkoutNote}`;
 
   const taskToolParagraph =
     backendId === 'claude-code' && !forceDiffOnly
-      ? `You may spawn subagents with your Task tool for parallel deep passes (e.g. one per subsystem or per
+      ? `You may spawn subagents for parallel deep passes (e.g. one per subsystem or per
 skill checklist) when the PR is large; otherwise review directly.\n`
       : '';
 
@@ -213,8 +213,8 @@ ${diff}
 }
 
 /**
- * Run the orchestrator with its own degradation ladder: tier-1 at the high
- * profile (xhigh), one retry at 'high' effort. Never throws. A double failure
+ * Run the orchestrator with its own degradation ladder: tier-1 at the
+ * high-reasoning profile, one retry at 'high' effort. Never throws. A double failure
  * returns ok:false — the caller then falls back to the classic reviewer lens.
  */
 export async function runOrchestratorReview(params: {
