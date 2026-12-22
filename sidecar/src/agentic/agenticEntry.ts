@@ -37,7 +37,7 @@ import type { AgentBackendId } from '../backends/types.js';
 import { preparePrWorktree, bootPrDevServer, runPrBuildGate } from '../devServer/devServerManager.js';
 import type { PrDevServer, PreparedPrWorktree, PrBuildGateResult } from '../devServer/devServerManager.js';
 import { mapRepoPath, SUPPORTED_PR_REPOS } from '../github/prReviewSupport.js';
-import { STE_REPLY_STYLE_BLOCK } from '../codex/replyStyle.js';
+import { REPLY_STYLE_BLOCK } from '../codex/replyStyle.js';
 import {
   describeEnabledRepos,
   qaCaveatBlockFor,
@@ -273,7 +273,7 @@ Constraints:
 - Never trigger a deploy or a GitHub Actions workflow, staging or production, and never push, merge or edit anything in a repo or an outside system. When asked for one, say how it is done.
 ${tablePromptBlock()}
 
-${STE_REPLY_STYLE_BLOCK}
+${REPLY_STYLE_BLOCK}
 
 ${fileAttachmentPromptBlock()}`;
 }
@@ -289,7 +289,7 @@ FORBIDDEN: You are NOT permitted to claim that code work was performed, that a P
 
 Keep replies short — one or two sentences usually. Slack markdown is fine but optional.
 
-${STE_REPLY_STYLE_BLOCK}
+${REPLY_STYLE_BLOCK}
 
 ${fileAttachmentPromptBlock()}
 - In this conversational mode, attaching is usually a follow-up to something a previous turn produced ("post it here as a file", "send me that CSV"). If the thread context names a file that still exists on disk, attach it. If it does not exist any more, say so plainly instead of pretending to send it.`;
@@ -344,7 +344,7 @@ REPORT (your final message, Slack mrkdwn — single *bold*, \`code\`, bullets; N
 
 Keep it concise — it's read on Slack.
 
-${STE_REPLY_STYLE_BLOCK}
+${REPLY_STYLE_BLOCK}
 
 SCREENSHOTS MANIFEST (required, the very last thing in your message): output a line containing exactly \`===SCREENSHOTS===\` followed by a JSON array of {"path": "<absolute screenshot path>", "caption": "<short caption>"} for every screenshot you captured. If you captured none, output \`===SCREENSHOTS===\` then \`[]\`. Do not wrap the report itself in this marker — only the trailing manifest.`;
 }

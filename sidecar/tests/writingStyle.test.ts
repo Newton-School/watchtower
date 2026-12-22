@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildAgenticPrReviewPrompt, buildLensPrompt } from '../src/agentic/prReviewAgent.js';
 import { buildOrchestratorPrompt } from '../src/agentic/prReviewOrchestrator.js';
 import { conversationalSystemPrompt, informationalSystemPrompt, qaSystemPrompt } from '../src/agentic/agenticEntry.js';
-import { STE_REPLY_STYLE_BLOCK, STE_REVIEW_TEXT_RULE } from '../src/codex/replyStyle.js';
+import { CORE_STYLE_BLOCK, REPLY_STYLE_BLOCK, REVIEW_TEXT_RULE } from '../src/codex/replyStyle.js';
 import type { AppConfig } from '../src/types/contracts.js';
 
 const base = {
@@ -27,16 +27,16 @@ function reviewPrompts(): Array<[string, string]> {
   ];
 }
 
-describe('PR review prompts use ASD-STE100 for comment text', () => {
-  it.each(reviewPrompts())('%s prompt includes the STE review rule after the JSON output rule', (_name, prompt) => {
+describe('PR review prompts carry the comment writing rules', () => {
+  it.each(reviewPrompts())('%s prompt includes the review text rule after the JSON output rule', (_name, prompt) => {
     const jsonIndex = prompt.indexOf(JSON_RULE);
     expect(jsonIndex).toBeGreaterThanOrEqual(0);
-    expect(prompt.indexOf(STE_REVIEW_TEXT_RULE)).toBeGreaterThan(jsonIndex);
+    expect(prompt.indexOf(REVIEW_TEXT_RULE)).toBeGreaterThan(jsonIndex);
   });
 
   it.each(reviewPrompts())('%s prompt has no reply-only layout rules and redacts secrets', (_name, prompt) => {
     expect(prompt).not.toContain('Lead with the answer');
-    expect(prompt).not.toContain('Use bullet lists');
+    expect(prompt).not.toContain('Use a bullet list');
     expect(prompt).toContain('[redacted]');
   });
 
@@ -55,15 +55,26 @@ describe('PR review prompts use ASD-STE100 for comment text', () => {
   });
 });
 
-describe('agentic Slack prompts use ASD-STE100', () => {
+describe('writing rules', () => {
+  // Opus 5.6 follows a named controlled language and its grammar limits literally, which makes the text choppy.
+  it.each([CORE_STYLE_BLOCK, REPLY_STYLE_BLOCK, REVIEW_TEXT_RULE])(
+    'name no controlled language or sentence quota',
+    rule => {
+      expect(rule).not.toMatch(/STE\b|Simplified Technical English|words per sentence/);
+      expect(rule).toContain('Do not drop articles, verbs or subjects');
+    },
+  );
+});
+
+describe('agentic Slack prompts carry the reply writing rules', () => {
   const config = { repoPaths: { newtonWeb: '/repos/newton-web', newtonApi: '/repos/newton-api' } } as AppConfig;
 
   it.each([
     ['informational', informationalSystemPrompt(config)],
     ['conversational', conversationalSystemPrompt()],
     ['web-QA', qaSystemPrompt('http://localhost:3123')],
-  ])('%s prompt includes the STE reply block', (_name, prompt) => {
-    expect(prompt).toContain(STE_REPLY_STYLE_BLOCK);
+  ])('%s prompt includes the reply style block', (_name, prompt) => {
+    expect(prompt).toContain(REPLY_STYLE_BLOCK);
   });
 
   it('informational prompt redacts secrets but keeps file paths', () => {

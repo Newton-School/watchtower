@@ -1,5 +1,5 @@
 import type { DossierRole, NormalizedTask, PersonalityMode, WorkflowIntent } from '../types/contracts.js';
-import { STE_CORE_STYLE_BLOCK, STE_REPLY_STYLE_BLOCK } from './replyStyle.js';
+import { CORE_STYLE_BLOCK, REPLY_STYLE_BLOCK } from './replyStyle.js';
 
 type MentionPromptWorkflow = Exclude<WorkflowIntent, 'DEV_ASSIST'>;
 
@@ -66,7 +66,7 @@ export function buildMentionSystemPrompt(params: {
   }
 
   const sentenceRulesOnly = workflow === 'IMPLEMENTATION' || workflow === 'INVESTIGATION' || workflow === 'UNKNOWN';
-  lines.push('', sentenceRulesOnly ? STE_CORE_STYLE_BLOCK : STE_REPLY_STYLE_BLOCK);
+  lines.push('', sentenceRulesOnly ? CORE_STYLE_BLOCK : REPLY_STYLE_BLOCK);
 
   return lines.join('\n');
 }

@@ -9,7 +9,7 @@ import type {
 import type { PrMetadata } from '../github/prReviewSupport.js';
 import { connectorsFor, withConnectors, type RunConnectors } from '../backends/connectors.js';
 import { NEVER_POST_RULE, SEVERITY_RUBRIC, type PrReviewDeps } from './prReviewAgent.js';
-import { STE_REVIEW_TEXT_RULE } from '../codex/replyStyle.js';
+import { REVIEW_TEXT_RULE } from '../codex/replyStyle.js';
 import { highReasoningProfile } from '../codex/modelProfiles.js';
 import { getActiveBackendId } from '../codex/runCodex.js';
 import { withAgentCallContext } from '../state/runContext.js';
@@ -334,7 +334,7 @@ ${NEVER_POST_RULE}
 }
 // "ticketsRead": only the Jira keys you actually read. "specNote": one sentence about the sources, or "" when there is nothing to say.
 
-${STE_REVIEW_TEXT_RULE}
+${REVIEW_TEXT_RULE}
 - The same rules apply to "expectation", "note", "specNote" and each of "questions": they are posted to GitHub too.
 
 PR Diff:
