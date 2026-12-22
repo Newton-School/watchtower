@@ -16,28 +16,28 @@ import type { AgentBackendId } from '../src/backends/types.js';
 describe('modelProfiles — claude-code column (live backend)', () => {
   it('lightweight tier is sonnet at low effort', () => {
     expect(lightweightProfile('claude-code')).toEqual({
-      model: 'claude-sonnet-5-5',
+      model: 'claude-sonnet-5-6',
       reasoningEffort: 'low',
     });
   });
 
   it('highReasoning tier is opus at high effort', () => {
     expect(highReasoningProfile('claude-code')).toEqual({
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       reasoningEffort: 'high',
     });
   });
 
   it('planner override runs opus on the high tier, not max', () => {
     expect(profileForAgentRole('planner', 'claude-code')).toEqual({
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       reasoningEffort: 'high',
     });
   });
 
   it('verifier runs sonnet at medium, so it actually runs the checks', () => {
     expect(profileForAgentRole('verifier', 'claude-code')).toEqual({
-      model: 'claude-sonnet-5-5',
+      model: 'claude-sonnet-5-6',
       reasoningEffort: 'medium',
     });
   });
@@ -75,6 +75,23 @@ describe('modelProfiles — every producible model has a price entry', () => {
   // Pin the actual rates for the live tier so a fat-fingered decimal fails the
   // build — cost telemetry is computed from these on 99.6% of rows.
   it('live-tier prices match Anthropic list pricing', () => {
+    expect(getModelPricing('claude-opus-5-6')).toEqual({
+      inputPer1k: 0.004,
+      outputPer1k: 0.02,
+      cacheReadPer1k: 0.0002,
+      cacheCreatePer1k: 0.005,
+    });
+    expect(getModelPricing('claude-sonnet-5-6')).toEqual({
+      inputPer1k: 0.002,
+      outputPer1k: 0.01,
+      cacheReadPer1k: 0.0001,
+      cacheCreatePer1k: 0.0025,
+    });
+  });
+
+  // The documented rollback (WATCHTOWER_CLAUDE_* back to the 5.5 or 5.0 ids) must
+  // still record correct cost.
+  it('rollback-tier prices match Anthropic list pricing', () => {
     expect(getModelPricing('claude-opus-5-5')).toEqual({
       inputPer1k: 0.004,
       outputPer1k: 0.02,
@@ -84,14 +101,9 @@ describe('modelProfiles — every producible model has a price entry', () => {
     expect(getModelPricing('claude-sonnet-5-5')).toEqual({
       inputPer1k: 0.002,
       outputPer1k: 0.01,
-      cacheReadPer1k: 0.0002,
+      cacheReadPer1k: 0.0001,
       cacheCreatePer1k: 0.0025,
     });
-  });
-
-  // The documented rollback (WATCHTOWER_CLAUDE_* back to the 5.0 ids) must
-  // still record correct cost.
-  it('rollback-tier prices match Anthropic list pricing', () => {
     expect(getModelPricing('claude-opus-5')).toEqual({
       inputPer1k: 0.005,
       outputPer1k: 0.025,

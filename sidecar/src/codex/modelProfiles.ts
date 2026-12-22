@@ -27,8 +27,8 @@ export const HIGH_REASONING_CODEX_PROFILE: CodexExecutionProfile = {
 // sidecar restart. An override id missing from pricing/modelPrices.ts records
 // NULL cost silently; the price guard in modelProfiles.test.ts only covers
 // the table defaults.
-const CLAUDE_LIGHTWEIGHT_MODEL = readOverride('WATCHTOWER_CLAUDE_LIGHTWEIGHT_MODEL') ?? 'claude-sonnet-5-5';
-const CLAUDE_HIGH_REASONING_MODEL = readOverride('WATCHTOWER_CLAUDE_HIGH_REASONING_MODEL') ?? 'claude-opus-5-5';
+const CLAUDE_LIGHTWEIGHT_MODEL = readOverride('WATCHTOWER_CLAUDE_LIGHTWEIGHT_MODEL') ?? 'claude-sonnet-5-6';
+const CLAUDE_HIGH_REASONING_MODEL = readOverride('WATCHTOWER_CLAUDE_HIGH_REASONING_MODEL') ?? 'claude-opus-5-6';
 
 type BackendProfileTable = Record<'lightweight' | 'highReasoning', CodexExecutionProfile>;
 
@@ -45,7 +45,8 @@ const BACKEND_PROFILES: Record<AgentBackendId, BackendProfileTable> = {
     // high, not xhigh: Opus 5.5 thinks more per turn than Opus 5 at the same
     // level (most at xhigh), and Anthropic measured Opus 5.5 at medium above
     // Opus 5 at high — so this keeps Opus 5 @ xhigh quality without longer
-    // turns on the uncapped planner/investigator runs.
+    // turns on the uncapped planner/investigator runs. Carried over to Opus 5.6
+    // as is; not re-measured there.
     highReasoning: {
       model: CLAUDE_HIGH_REASONING_MODEL,
       reasoningEffort: 'high',
@@ -73,7 +74,7 @@ export function profileForAgentRole(role: AgentRole, backendId: AgentBackendId):
   if (role === 'verifier' && backend === 'claude-code') {
     // medium, not the tier's low: at low Sonnet 5.5 often reports a change as
     // checked without running the tests or build, and this is the last gate
-    // before a PR opens.
+    // before a PR opens. Kept for Sonnet 5.6; not re-measured there.
     return {
       model: CLAUDE_LIGHTWEIGHT_MODEL,
       reasoningEffort: 'medium',
